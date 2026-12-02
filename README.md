@@ -2,6 +2,16 @@
 
 ![Inner Voyage](og.jpg)
 
+## See it working
+
+| Peel the body back, layer by layer | Slice through it, then read it like a scan |
+| --- | --- |
+| ![Peel back the layers](docs/peel-layers.gif) | ![Slice through the body](docs/scan-cut.gif) |
+
+| Touch any part to learn it | Then fly inside |
+| --- | --- |
+| ![Touch a part to learn it](docs/touch-to-learn.gif) | ![Fly inside the body](docs/fly-inside.gif) |
+
 A real human body to explore, and a voyage through it. Made by Abdul Raheem Nazir
 ([LinkedIn](https://www.linkedin.com/in/abdul-raheem-nazir/)).
 
