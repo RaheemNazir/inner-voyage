@@ -1,0 +1,5 @@
+node_modules/
+upload-to-netlify/
+showreel/*.mp4
+.DS_Store
+Thumbs.db

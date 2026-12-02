@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inner Voyage: teacher review sheet</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%23140306' stroke='%23ff7a6b' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+  :root { --ink: #1d1a18; --mute: #6b625c; --line: #e3ddd6; --accent: #a3412f; }
+  html, body { margin: 0; background: #fbfaf8; color: var(--ink); }
+  body { font: 15px/1.5 Georgia, "Iowan Old Style", serif; padding: 28px 16px 60px; }
+  main { max-width: 900px; margin: 0 auto; }
+  h1 { font: italic 400 32px/1.15 Georgia, serif; margin: 0 0 6px; }
+  h2 { font: italic 400 24px Georgia, serif; margin: 34px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  .lead { color: var(--mute); max-width: 70ch; }
+  .sign { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 20px; margin: 18px 0; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .sign div { border-bottom: 1px solid var(--ink); padding-top: 22px; font: 12px system-ui, sans-serif; color: var(--mute); }
+  .item { break-inside: avoid; padding: 10px 0 12px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 26px 1fr; gap: 10px; }
+  .box { width: 18px; height: 18px; border: 1.5px solid var(--ink); border-radius: 3px; margin-top: 3px; }
+  .t { font-weight: 600; }
+  .p { margin: 2px 0; }
+  .m { margin: 2px 0; color: #3b3430; font-size: 14px; }
+  .c { margin: 2px 0; color: var(--accent); font-size: 14px; }
+  .k { font: 11px system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+  .bar { position: sticky; top: 0; background: #fbfaf8; padding: 8px 0; display: flex; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  button { font: 13px system-ui, sans-serif; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--ink); background: #fff; cursor: pointer; }
+  .made { margin: 0 0 10px; font: 13px system-ui, sans-serif; color: var(--mute); }
+  .made a { color: var(--accent); }
+  .made.foot { margin-top: 30px; padding-top: 10px; border-top: 1px solid var(--line); }
+  @media print { .bar { display: none; } body { background: #fff; padding: 0; } .made a { color: var(--ink); text-decoration: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="bar"><button type="button" onclick="window.print()">Print or save as PDF</button><button type="button" id="only-syl">Syllabus only</button><button type="button" id="only-atlas">Atlas only</button><button type="button" id="both">Both</button></div>
+  <h1>Inner Voyage: teacher review sheet</h1>
+  <p class="made">Made by <a href="https://www.linkedin.com/in/abdul-raheem-nazir/" target="_blank" rel="noopener">Abdul Raheem Nazir</a> (LinkedIn: https://www.linkedin.com/in/abdul-raheem-nazir/)</p>
+  <p class="lead">Every syllabus outcome summary and every atlas entry, for a qualified anatomy teacher to check before the site is used to teach. Tick each one that is correct; write corrections beside any that are not. Summaries are in our own words: the outcomes themselves are in the Anatomical Society core regional anatomy syllabus (Smith et al., Journal of Anatomy 2016, doi:10.1111/joa.12405).</p>
+  <div class="sign"><div>Reviewer's name</div><div>Role and institution</div><div>Date</div><div>Signature</div></div>
+  <div id="out"></div>
+  <p class="made foot" id="made-foot"></p>
+</main>
+<script type="module">
+// the review sheet: everything a teacher must check, in one printable list
+import { SYLLABUS } from './src/content/syllabus.js';
+import { SYSTEMS } from './src/content/index.js';
+import { MUSCLES, NERVE_NAMES } from './src/content/muscles-table.js';
+import { NERVES } from './src/content/nerves-table.js';
+import { CREDIT_LINE } from './src/ui/credit.js';
+const out = document.getElementById('out');
+document.getElementById('made-foot').textContent = CREDIT_LINE;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+function item(title, lines) { const d = el('div', 'item'); d.appendChild(el('div', 'box')); const b = el('div'); b.appendChild(el('div', 't', title)); for (const [cls, text] of lines) if (text && text !== '-') b.appendChild(el('div', cls, text)); d.appendChild(b); return d; }
+function draw(which) {
+  out.textContent = '';
+  if (which !== 'atlas') {
+    for (const r of SYLLABUS.regions) {
+      out.appendChild(el('h2', '', 'Syllabus: ' + r.name));
+      for (const o of SYLLABUS.outcomes.filter((x) => x.region === r.id)) out.appendChild(item(o.n + '. ' + o.title, [['p', o.plain], ['m', o.med], ['c', o.clinical]]));
+    }
+  }
+  if (which !== 'syllabus') {
+    for (const s of SYSTEMS) {
+      out.appendChild(el('h2', '', 'Atlas: ' + s.name));
+      for (const p of s.parts) out.appendChild(item(p.name + (p.aka ? ' (' + p.aka + ')' : ''), [['p', p.plain], ['m', [p.what, p.structure].filter((x) => x && x !== '-').join(' ')], ['m', [p.supply && 'Blood supply: ' + p.supply, p.nerve && 'Nerves: ' + p.nerve].filter(Boolean).join(' ')], ['c', p.clinical]]));
+    }
+    out.appendChild(el('h2', '', 'Muscle table'));
+    for (const m of MUSCLES) out.appendChild(item(m[0][0].toUpperCase() + m[0].slice(1), [['m', 'Origin: ' + m[2] + '. Insertion: ' + m[3] + '.'], ['m', 'Action: ' + m[4] + '. Nerve: ' + (NERVE_NAMES[m[5]] || m[5]) + ' (' + m[6] + '). Artery: ' + m[7] + '.']]));
+    out.appendChild(el('h2', '', 'Nerve table'));
+    for (const n of NERVES) out.appendChild(item(n[1], [['p', n[2]], ['m', 'Roots: ' + n[3] + ' Course: ' + n[4]], ['m', 'Motor: ' + n[5] + ' Sensory: ' + n[6]], ['c', n[7]]]));
+  }
+  out.prepend(el('p', 'k', (which === 'atlas' ? '' : SYLLABUS.outcomes.length + ' outcomes · ') + (which === 'syllabus' ? '' : SYSTEMS.reduce((s, x) => s + x.parts.length, 0) + ' atlas entries · ' + MUSCLES.length + ' muscles · ' + NERVES.length + ' nerves')));
+}
+document.getElementById('only-syl').onclick = () => draw('syllabus');
+document.getElementById('only-atlas').onclick = () => draw('atlas');
+document.getElementById('both').onclick = () => draw('both');
+draw('both');
+</script>
+</body>
+</html>

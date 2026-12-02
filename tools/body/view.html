@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Body check</title>
+<style>html,body{margin:0;height:100%;background:#000;color:#fff;font:12px system-ui;overflow:hidden} #c{width:100%;height:100%;display:block} #i{position:fixed;left:10px;top:10px;white-space:pre}</style>
+<script type="importmap">{ "imports": { "three": "../../vendor/three/three.module.min.js" } }</script></head>
+<body><canvas id="c"></canvas><div id="i"></div>
+<script type="module">
+// a bare check of the body: load it, light it, turn round it (drag), pick parts (click)
+import * as THREE from 'three';
+import { Body } from '../../src/body/model.js';
+import { studioEnvironment, studioLights, studioFloor } from '../../src/body/studio.js';
+import { Post, lookOf } from '../../src/engine/post.js';
+const canvas = document.getElementById('c'), info = document.getElementById('i');
+const r = new THREE.WebGLRenderer({ canvas, antialias: false }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping;
+const pr = Math.min(devicePixelRatio, 1.5); r.setPixelRatio(pr);
+const post = new Post(r, 4);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#0b0c10');
+scene.environment = studioEnvironment(r);
+studioLights(scene); scene.add(studioFloor());
+const cam = new THREE.PerspectiveCamera(30, 1, 1, 3000);
+const orbit = { t: 0.3, p: 0.08, r: 360, c: new THREE.Vector3(0, 90, 0) };
+window.__view = { scene, cam, orbit, r };
+function size() { const w = innerWidth, h = innerHeight; r.setSize(w, h, false); post.setSize(Math.floor(w * pr), Math.floor(h * pr)); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', size); size();
+const t0 = performance.now();
+const body = await Body.load('../../assets/body/male/', (l) => { info.textContent += 'loaded ' + l + ' ' + ((performance.now() - t0) / 1000).toFixed(1) + 's\n'; });
+scene.add(body.group); window.__view.body = body;
+const look = lookOf({ exposure: 1.0, bloom: 0.25, threshold: 1.2, saturation: 1.02, contrast: 1.06, vignette: 0.35, grain: 0.02, fringe: 0.0008 });
+let drag = null;
+canvas.onpointerdown = (e) => { drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; };
+canvas.onpointermove = (e) => { if (!drag) return; orbit.t -= (e.clientX - drag.x) * 0.006; orbit.p = Math.max(-1.4, Math.min(1.4, orbit.p + (e.clientY - drag.y) * 0.005)); drag.x = e.clientX; drag.y = e.clientY; };
+canvas.onpointerup = (e) => { if (drag && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5) { const h = body.pick(r, cam, e.clientX, e.clientY, innerWidth, innerHeight); info.textContent = h ? h.part.name + ' [' + h.part.layer + '/' + h.part.tissue + '] at ' + h.point.toArray().map((v) => v.toFixed(1)).join(', ') : 'nothing'; if (h) body.setHighlight([h.part.i]); } drag = null; };
+canvas.onwheel = (e) => { orbit.r *= e.deltaY > 0 ? 1.1 : 1 / 1.1; };
+let frames = 0, ft = performance.now(); window.__fps = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  cam.position.set(Math.sin(orbit.t) * Math.cos(orbit.p), Math.sin(orbit.p), Math.cos(orbit.t) * Math.cos(orbit.p)).multiplyScalar(orbit.r).add(orbit.c);
+  cam.lookAt(orbit.c); cam.updateMatrixWorld();
+  body.update(now / 1000);
+  post.render(scene, cam, look, now / 1000, 1);
+  frames++; if (now - ft > 1000) { window.__fps = frames * 1000 / (now - ft); frames = 0; ft = now; }
+}
+requestAnimationFrame(loop);
+</script></body></html>

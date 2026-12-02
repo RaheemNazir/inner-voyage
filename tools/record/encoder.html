@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inner Voyage: video encoder</title>
+</head>
+<body>
+<script type="module">
+// The video encoder: pictures (JPEG, one per frame) in, an H.264 MP4 out, saved through the recorder's server; then
+// played back to check its length, its size and that its pictures are not black.
+import { muxMP4 } from './mp4.js';
+let enc = null, cfg = null, avcC = null, samples = [], n = 0, fps = 30, failed = null;
+window.__enc = {
+  async start(o) {
+    fps = o.fps; n = 0; samples = []; avcC = null; failed = null;
+    for (const codec of ['avc1.640033', 'avc1.64002A', 'avc1.640028', 'avc1.4D0028', 'avc1.420028']) {
+      const c = { codec, width: o.width, height: o.height, bitrate: o.bitrate, framerate: o.fps, bitrateMode: 'variable', latencyMode: 'quality', avc: { format: 'avc' } };
+      try { if ((await VideoEncoder.isConfigSupported(c)).supported) { cfg = c; break; } } catch (e) { /* next */ }
+    }
+    if (!cfg) throw new Error('no H.264 encoder for ' + o.width + 'x' + o.height);
+    enc = new VideoEncoder({
+      output: (chunk, meta) => {
+        const d = meta && meta.decoderConfig && meta.decoderConfig.description;
+        if (d) avcC = new Uint8Array(d instanceof ArrayBuffer ? d.slice(0) : d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength));
+        const b = new Uint8Array(chunk.byteLength); chunk.copyTo(b); samples.push({ data: b, key: chunk.type === 'key' });
+      },
+      error: (e) => { failed = e; },
+    });
+    enc.configure(cfg);
+    return cfg.codec;
+  },
+  async add(b64) {
+    if (failed) throw failed;
+    const bin = atob(b64), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }));
+    const vf = new VideoFrame(bmp, { timestamp: Math.round((n * 1e6) / fps), duration: Math.round(1e6 / fps) });
+    enc.encode(vf, { keyFrame: n % (fps * 2) === 0 }); vf.close(); bmp.close(); n++;
+    while (enc.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 4));
+    return n;
+  },
+  async finish(name) {
+    await enc.flush(); enc.close();
+    if (failed) throw failed;
+    const blob = new Blob(muxMP4(samples, avcC, cfg.width, cfg.height, fps), { type: 'video/mp4' });
+    const r = await fetch('/__upload?name=' + encodeURIComponent(name), { method: 'POST', body: blob });
+    return { codec: cfg.codec, frames: n, samples: samples.length, keys: samples.filter((s) => s.key).length, bytes: blob.size, saved: await r.text() };
+  },
+  // read the file back and decode some of its key frames with the browser's own H.264 decoder: how bright each is
+  // (0 would be black), straight from the decoded pixels (no video element, no canvas)
+  async verify(url) {
+    const buf = new Uint8Array(await (await fetch(url)).arrayBuffer()), dv = new DataView(buf.buffer);
+    const find = (type, from, to) => { for (let o = from; o + 8 <= to;) { const size = dv.getUint32(o), t = String.fromCharCode(...buf.subarray(o + 4, o + 8)); if (t === type) return { o, size, body: o + 8, end: o + size }; o += size; } return null; };
+    const path = (names) => { let b = { body: 0, end: buf.length }; for (const n of names) { b = find(n, b.body, b.end); if (!b) throw new Error('no ' + n); } return b; };
+    const stbl = path(['moov', 'trak', 'mdia', 'minf', 'stbl']);
+    const stsd = find('stsd', stbl.body, stbl.end), avc1 = stsd.body + 8, avcC = find('avcC', avc1 + 8 + 78, stsd.end);
+    const w = dv.getUint16(avc1 + 8 + 24), h = dv.getUint16(avc1 + 8 + 26);
+    const stsz = find('stsz', stbl.body, stbl.end), n = dv.getUint32(stsz.body + 8), sizes = []; for (let i = 0; i < n; i++) sizes.push(dv.getUint32(stsz.body + 12 + i * 4));
+    const stco = find('stco', stbl.body, stbl.end), start = dv.getUint32(stco.body + 8);
+    const stss = find('stss', stbl.body, stbl.end), keys = []; for (let i = 0, k = dv.getUint32(stss.body + 4); i < k; i++) keys.push(dv.getUint32(stss.body + 8 + i * 4) - 1);
+    const offsets = []; let at = start; for (const s of sizes) { offsets.push(at); at += s; }
+    const codec = 'avc1.' + [...buf.subarray(avcC.body + 1, avcC.body + 4)].map((x) => x.toString(16).padStart(2, '0')).join('');
+    const out = { codec, width: w, height: h, frames: n, keyFrames: keys.length, seconds: +(n / fps).toFixed(2), brightness: [] };
+    for (const f of [0.05, 0.2, 0.4, 0.6, 0.8, 0.97]) {
+      const k = keys.reduce((best, x) => (Math.abs(x - f * n) < Math.abs(best - f * n) ? x : best), keys[0]);
+      const frame = await new Promise((ok, no) => {
+        const dec = new VideoDecoder({ output: (vf) => { ok(vf); }, error: no });
+        dec.configure({ codec, description: buf.slice(avcC.body, avcC.end), codedWidth: w, codedHeight: h, hardwareAcceleration: 'prefer-software' });
+        dec.decode(new EncodedVideoChunk({ type: 'key', timestamp: 0, data: buf.subarray(offsets[k], offsets[k] + sizes[k]) }));
+        dec.flush().catch(no);
+      });
+      const data = new Uint8Array(frame.allocationSize()), lay = await frame.copyTo(data);
+      // the first plane is brightness (Y) in the formats decoders give (I420, NV12)
+      let s = 0; const ys = frame.codedWidth * frame.codedHeight; for (let i = 0; i < ys; i += 7) s += data[i];
+      out.brightness.push({ at: +(k / fps).toFixed(1), format: frame.format, luma: Math.round(s / Math.ceil(ys / 7)) });
+      // and a small picture of it, turned from YUV to RGB here (to look at)
+      if (frame.format === 'I420' && f === 0.6) {
+        const pw = 640, ph = 360, c = document.createElement('canvas'); c.width = pw; c.height = ph; const g = c.getContext('2d'), img = g.createImageData(pw, ph);
+        for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) {
+          const sx = Math.floor((x * frame.codedWidth) / pw), sy = Math.floor((y * frame.codedHeight) / ph);
+          const Y = data[lay[0].offset + sy * lay[0].stride + sx] - 16, U = data[lay[1].offset + (sy >> 1) * lay[1].stride + (sx >> 1)] - 128, V = data[lay[2].offset + (sy >> 1) * lay[2].stride + (sx >> 1)] - 128;
+          const i = (y * pw + x) * 4; img.data[i] = 1.164 * Y + 1.793 * V; img.data[i + 1] = 1.164 * Y - 0.213 * U - 0.533 * V; img.data[i + 2] = 1.164 * Y + 2.112 * U; img.data[i + 3] = 255;
+        }
+        g.putImageData(img, 0, 0); out.picture = c.toDataURL('image/jpeg', 0.85);
+      }
+      frame.close();
+    }
+    return out;
+  },
+  // play it back: its length and size, and how bright a few of its pictures are (0 would be black)
+  async check(url) {
+    const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = url;
+    await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error('the video does not play: ' + (v.error && v.error.message))); });
+    const out = { duration: +v.duration.toFixed(2), width: v.videoWidth, height: v.videoHeight, brightness: [] };
+    const c = document.createElement('canvas'); c.width = 96; c.height = 54; const g = c.getContext('2d', { willReadFrequently: true });
+    for (const f of [0.08, 0.25, 0.45, 0.65, 0.85, 0.97]) {
+      v.currentTime = v.duration * f; await new Promise((ok) => { v.onseeked = ok; });
+      g.drawImage(v, 0, 0, 96, 54); const d = g.getImageData(0, 0, 96, 54).data; let s = 0;
+      for (let i = 0; i < d.length; i += 4) s += (d[i] + d[i + 1] + d[i + 2]) / 3;
+      out.brightness.push(Math.round(s / (d.length / 4)));
+    }
+    return out;
+  },
+};
+</script>
+</body>
+</html>

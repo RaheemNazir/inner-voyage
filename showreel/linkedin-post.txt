@@ -1,0 +1,33 @@
+LinkedIn (Monday 30 November, about 8:30 am UK time)
+------------------------------------------------------------
+
+It's been nearly 2 months since I last posted, after joining The University of Sheffield. Since then I've worked on some interesting coursework and fantastic projects, networked with incredible people, and I'm loving what's happening in the tech space (well, for the most part).
+
+Starting today, I'm going to share some of the projects I've been working on.
+
+Inspired by Ethan Mollick and his amazing work on Portals, I decided to use a similar approach to build a tool that helps medical students, school students or just anyone curious understand human anatomy in a fun way. You can peel the body back layer by layer, cut through it like a scan, tap on any muscle or bone to see what it is and what it does, and then fly inside to the lungs, the heart, the brain and even a single neuron.
+
+It's still a work in progress, but it's available to everyone here: [link]
+
+A few people have already asked about helping to maintain it, so I'm open to collaborating. If you're into anatomy, medicine, education or building for the web and want to get involved, drop me a message.
+
+There's a video of it below. Let me know what you think!
+
+#UniversityOfSheffield #Anatomy #MedicalEducation
+
+
+X (same day, about 2:30 pm UK time)
+------------------------------------------------------------
+
+Been building something: a 3D human body you can peel back layer by layer, slice like a scan, and then fly inside, all in the browser. Inspired by Ethan Mollick's Portals.
+
+Open to collaborating on it too, so DMs are open.
+
+[link]
+
+
+Notes
+- Attach inner-voyage-showreel-1920x1080.mp4 to both; on LinkedIn use thumbnail.jpg as the cover.
+- Replace [link] with the Netlify address once the site is up. If you'd rather put the link in the first comment
+  (both sites are often said to show posts with outside links to fewer people), change that line to
+  "It's still a work in progress, but it's available to everyone (link in the comments)".

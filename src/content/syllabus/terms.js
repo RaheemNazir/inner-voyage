@@ -1,0 +1,28 @@
+// Syllabus: anatomical terms (outcomes 1–5). Summaries in our own words.
+export default {
+  id: 'terms', name: 'Anatomical terms',
+  plain: 'The shared words of anatomy: where things are, how the body is sliced, and how it moves. Every description in medicine starts from the anatomical position: standing, facing forward, arms at the sides with the palms forward.',
+  view: { layers: ['skin'] },
+  outcomes: [
+    { n: 1, title: 'Words for position: medial, lateral, proximal, distal and the rest', overlays: ['directions'], layers: ['skin'],
+      plain: 'Anatomists describe every place from the anatomical position, so "the thumb is lateral to the little finger" is true whichever way your hand is turned.',
+      med: 'Medial / lateral: toward / away from the median plane. Median: on the midline itself. Proximal / distal: nearer to / further from a limb\'s root (or a structure\'s origin). Superior (cranial, cephalic) / inferior (caudal); rostral: toward the front of the head (used in the brain). Anterior (ventral) / posterior (dorsal). Superficial / deep: toward / away from the surface. Palmar: the front of the hand; plantar: the sole; dorsal surfaces are the backs of hand and foot.',
+      clinical: 'Precise terms keep notes, X-ray reports and handovers unambiguous: "a laceration on the dorsum of the right hand, 2 cm proximal to the 3rd knuckle".' },
+    { n: 2, title: 'The planes: axial (transverse), sagittal and coronal', overlays: ['planes'], layers: ['skin'], cut: ['axial', 0.66],
+      plain: 'The body can be sliced three ways: across (axial), from front to back down the middle or beside it (sagittal), and from side to side (coronal).',
+      med: 'Axial = transverse = horizontal: divides superior from inferior; CT and most MRI are shown as axial slices viewed from below (the patient\'s right on the viewer\'s left). Sagittal planes are vertical and run anteroposteriorly; the median (midsagittal) one divides the body into right and left halves. Coronal (frontal) planes are vertical and divide anterior from posterior. Try the Cut tool: Axial, Sagittal and Coronal show each.',
+      clinical: 'Reading scans means turning these slices back into a 3D body in your head; chest X-rays are coronal projections, lateral films sagittal.' },
+    { n: 3, title: 'Words for movement', layers: ['muscles', 'skeleton'],
+      plain: 'Flexion bends a joint, extension straightens it; abduction moves a limb away from the midline, adduction brings it back; rotation turns it about its own long axis.',
+      med: 'Flexion / extension (sagittal plane; at the ankle: dorsiflexion and plantar flexion); lateral flexion of the trunk and neck; abduction / adduction (coronal plane; at the wrist: radial / ulnar deviation; for fingers, relative to the middle finger, for toes the second toe); medial (internal) / lateral (external) rotation; pronation / supination of the forearm (palm down / up); inversion / eversion of the foot (sole inward / outward, at the subtalar joints); protraction / retraction (forward / backward: scapula, mandible); circumduction: a cone, combining the others.',
+      clinical: 'Ranges of movement are recorded in these terms (e.g. "shoulder abduction limited to 90°"), and each movement tests particular muscles and nerve roots.' },
+    { n: 4, title: 'Somatic and visceral (autonomic)', layers: ['organs', 'nerves', 'skeleton'],
+      plain: '"Somatic" means the body wall, limbs and skin, which we sense precisely and move at will; "visceral" means the internal organs, run automatically by the autonomic nervous system.',
+      med: 'Somatic nerves carry motor fibres to skeletal muscle and sensation (touch, pain, position) from skin, muscles and joints, well localised. Visceral (autonomic) nerves are sympathetic (thoracolumbar outflow, T1–L2) and parasympathetic (cranial nerves III, VII, IX, X and sacral S2–4); visceral afferents run with them and give poorly localised pain, often referred to the skin of the same spinal segments.',
+      clinical: 'Referred pain: heart pain felt in the left arm and jaw (T1–4), early appendicitis pain felt around the umbilicus (T10), gallbladder pain at the right shoulder tip (C3–5 via the phrenic nerve).' },
+    { n: 5, title: 'How a newborn, a child and an adult differ', layers: ['skeleton'], match: [/frontal bone|parietal bone|occipital bone|temporal bone/i],
+      plain: 'A baby is not a small adult: its head is a quarter of its length, its skull has soft gaps, and its bones are partly cartilage that grows.',
+      med: 'Neonate: head about 1/4 of body length (adult 1/8); skull bones separated by sutures and fontanelles (anterior closes at about 18 months, posterior at 2–3 months); face small relative to the cranium (no erupted teeth, small sinuses); larynx high (C3–4), tongue large, so babies breathe through the nose; ribs horizontal, so breathing is diaphragmatic; liver large; bladder partly abdominal; epiphyseal growth plates open until late teens; a single primary curvature of the spine (secondary cervical and lumbar curves come with holding the head up and walking).',
+      clinical: 'A bulging anterior fontanelle can mean raised pressure in the skull, a sunken one dehydration; children\'s airways and drug doses are scaled to these differences.' },
+  ],
+};

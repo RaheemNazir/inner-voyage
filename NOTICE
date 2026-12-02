@@ -1,0 +1,15 @@
+Inner Voyage
+Copyright 2026 Abdul Raheem Nazir
+
+This product includes or is derived from the following third-party works:
+
+- BodyParts3D (Database Center for Life Science, Japan). Licensed under CC BY 4.0.
+  "BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribution 4.0 International."
+- Human Reference Atlas 3D Reference Objects (HuBMAP; from the Visible Human Project female). Licensed under CC BY 4.0.
+- three.js r170 (MIT) and the meshoptimizer decoder (MIT), in vendor/.
+- Syllabus content: the Anatomical Society core regional anatomy syllabus (Smith, Finn, Stewart et al. 2016), summarised.
+- The idea of worlds joined by portals comes from Ethan Mollick's Portals. Inner Voyage is independent and not
+  affiliated with or endorsed by him.
+
+Code is licensed under the Apache License 2.0 (see LICENSE). Anatomy images and text are offered under CC BY 4.0
+where marked, with the attributions above.
