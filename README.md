@@ -1,5 +1,7 @@
 # Inner Voyage
 
+![Inner Voyage](og.jpg)
+
 A real human body to explore, and a voyage through it. Made by Abdul Raheem Nazir
 ([LinkedIn](https://www.linkedin.com/in/abdul-raheem-nazir/)).
 
@@ -145,7 +147,15 @@ Code: Apache License 2.0 (see `LICENSE`). Third-party data and attributions: see
 Inner Voyage is an educational simulation. It is not medical advice, not a diagnostic tool, and not validated for clinical use.
 The anatomy is drawn from texts and is accurate to about a centimetre.
 
-## Contributing
+## Community
 
-Anyone can learn from, check and improve this project. Open an issue or a pull request on GitHub, or get in touch:
-official_abdulraheem@hotmail.com.
+Inner Voyage is open source and run by its community. Anyone can learn from it, check it, and contribute.
+
+- [Contributing](CONTRIBUTING.md): how to report a content error, fix a bug, or translate.
+- [Governance](GOVERNANCE.md): how decisions are made and how people become maintainers.
+- [Code of Conduct](CODE_OF_CONDUCT.md).
+- Questions or concerns: official_abdulraheem@hotmail.com.
+
+## Watch the showreel
+
+A short film of the voyage is on the [latest release](https://github.com/RaheemNazir/inner-voyage/releases) (the video is too large to keep in the repository itself).
